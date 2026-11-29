@@ -19,9 +19,23 @@ const HTML_PAGES = new Set([
 ]);
 
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
+app.use('/:page/assets', express.static(path.join(__dirname, 'assets')));
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/:page/', (req, res, next) => {
+  const page = req.params.page;
+  if (req.path.endsWith('/') && req.path.length > 1) {
+    if (HTML_PAGES.has(page)) {
+      return res.redirect(301, `/${page}`);
+    }
+    if (HTML_PAGES.has(`${page}.html`)) {
+      return res.redirect(301, `/${page}.html`);
+    }
+  }
+  return next();
 });
 
 app.get('/:page', (req, res, next) => {
